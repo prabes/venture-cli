@@ -14,13 +14,15 @@ import { AgentGenerator } from './core/agents/AgentGenerator';
 import { SampleGenerator } from './core/samples/SampleGenerator';
 import { FeedbackEngine } from './core/feedback/FeedbackEngine';
 import { ErrorHandler } from './core/feedback/ErrorHandler';
+import { OpenCodeClient } from './lib/opencode-client';
+import { ContextMapper } from './core/mapper/ContextMapper';
 
 const program = new Command();
 
 program
   .name('venture')
   .description('Product Thinking + Documentation Engine - Transform ideas into structured artifacts')
-  .version('1.0.0')
+  .version('1.1.0')
   .hook('preAction', (thisCommand) => {
     const opts = thisCommand.opts();
     if (opts.verbose) {
@@ -446,6 +448,146 @@ const initCmd = program.command('init')
   .option('-n, --name <name>', 'Project name')
   .option('-t, --type <type>', 'Project type (WEB_APP, MOBILE_APP, SAAS, CLI_TOOL, AI_SYSTEM)')
   .action(cmdInit);
+
+async function cmdCreate(projectIdea: string, options: { name?: string; type?: string; scaffold?: boolean }): Promise<void> {
+  let projectIdeaInput = projectIdea;
+  
+  if (!projectIdeaInput) {
+    const { idea } = await inquirer.prompt([
+      {
+        type: 'input',
+        name: 'idea',
+        message: 'What do you want to build?',
+        validate: (input: string) => input.length > 5 || 'Please describe your project idea',
+      },
+    ]);
+    projectIdeaInput = idea;
+  }
+
+  const spinner = ora({ text: 'Analyzing your project idea...', spinner: 'dots' }).start();
+
+  const openCodeClient = new OpenCodeClient();
+  const analysis = await openCodeClient.analyzeInput(projectIdeaInput, options.name);
+
+  spinner.succeed('Analysis complete');
+
+  let projectName = options.name;
+  let projectType = (options.type as ProductType) || ProductType.WEB_APP;
+
+  if (!projectName || !projectType) {
+    const { name, type } = await inquirer.prompt([
+      {
+        type: 'input',
+        name: 'name',
+        message: 'Project name:',
+        default: analysis.techStack?.frontend?.includes('Next') ? 'my-next-app' : 'my-project',
+        when: !projectName,
+      },
+      {
+        type: 'list',
+        name: 'type',
+        message: 'Project type:',
+        choices: [
+          { name: 'Web Application', value: 'WEB_APP' },
+          { name: 'Mobile Application', value: 'MOBILE_APP' },
+          { name: 'SaaS / Cloud Service', value: 'SAAS' },
+          { name: 'CLI Tool', value: 'CLI_TOOL' },
+          { name: 'AI System', value: 'AI_SYSTEM' },
+        ],
+        when: !projectType,
+      },
+    ]);
+    projectName = name || projectName;
+    projectType = type || projectType;
+  }
+
+  const context: any = {
+    userInput: projectIdeaInput,
+    existingDocs: [],
+    previousOutputs: [],
+    projectName,
+    projectType,
+    prd: {
+      problemStatement: analysis.problemStatement,
+      productVision: analysis.productVision,
+      primaryGoals: analysis.primaryGoals,
+      primaryUsers: analysis.targetUsers,
+      keyFeatures: analysis.keyFeatures,
+    },
+    techStack: {
+      frontendFramework: analysis.techStack?.frontend,
+      backendRuntime: analysis.techStack?.backend,
+      primaryDatabase: analysis.techStack?.database,
+    },
+  };
+
+  const mapper = new ContextMapper(context);
+  const mappedContext = mapper.mergeWithContext(context);
+
+  const contextManager = new ContextManager();
+  await contextManager.initialize();
+  await contextManager.saveContext(mappedContext);
+
+  console.log('\n📋 Context Summary:\n');
+  console.log(`  Project: ${projectName}`);
+  console.log(`  Type: ${projectType}`);
+  console.log(`  Problem: ${analysis.problemStatement?.substring(0, 50) || 'Not defined'}...`);
+  console.log(`  Goals: ${analysis.primaryGoals?.slice(0, 2).join(', ') || 'Not defined'}`);
+  console.log('');
+
+  const { generate } = await inquirer.prompt([
+    {
+      type: 'confirm',
+      name: 'generate',
+      message: 'Generate all artifacts?',
+      default: true,
+    },
+  ]);
+
+  if (generate) {
+    const writeSpinner = ora({ text: 'Generating artifacts...', spinner: 'dots' }).start();
+
+    try {
+      const writingEngine = new WritingEngine(mappedContext);
+      const results = await writingEngine.run();
+      
+      const successCount = results.filter((r: any) => r.success).length;
+      writeSpinner.succeed(`Generated ${successCount} artifacts`);
+
+      if (options.scaffold !== false) {
+        console.log('\n📁 Creating project structure...\n');
+        
+        const scaffolder = new RepoScaffolder(mappedContext, process.cwd());
+        const scaffoldResult = await scaffolder.scaffold({
+          projectPath: process.cwd(),
+          projectName: projectName!,
+          projectType: projectType!,
+          force: false,
+          skipPrompt: true,
+        });
+
+        if (scaffoldResult.success) {
+          console.log('✅ Project structure created');
+        }
+      }
+
+      console.log('\n🎉 Project setup complete!\n');
+      console.log('Next steps:');
+      console.log('  - Review generated docs in /docs/');
+      console.log('  - Run OpenCode to start building');
+    } catch (error) {
+      writeSpinner.fail(`Error: ${error instanceof Error ? error.message : 'Unknown'}`);
+    }
+  }
+}
+
+const createCmd = program.command('create <project-idea>')
+  .description('Magic mode - generate project from idea in one command')
+  .option('-n, --name <name>', 'Project name')
+  .option('-t, --type <type>', 'Project type (WEB_APP, MOBILE_APP, SAAS, CLI_TOOL, AI_SYSTEM)')
+  .option('-s, --scaffold', 'Also create project folder structure', true)
+  .option('--no-scaffold', 'Skip project folder structure creation')
+  .action(cmdCreate);
 
 const brainstormCmd = program.command('brainstorm')
   .description('Run brainstorm mode non-interactively')

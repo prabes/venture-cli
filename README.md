@@ -1,17 +1,14 @@
-# venture-CLI
+# venture
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/venture-cli">
-    <img src="https://img.shields.io/npm/v/venture-cli.svg" alt="npm version">
+  <a href="https://www.npmjs.com/package/venture">
+    <img src="https://img.shields.io/npm/v/venture.svg" alt="npm version">
   </a>
-  <a href="https://www.npmjs.com/package/venture-cli">
-    <img src="https://img.shields.io/npm/dm/venture-cli.svg" alt="npm downloads">
+  <a href="https://www.npmjs.com/package/venture">
+    <img src="https://img.shields.io/npm/dm/venture.svg" alt="npm downloads">
   </a>
-  <a href="https://opensource.org/licenses/ISC">
-    <img src="https://img.shields.io/badge/License-ISC-blue.svg" alt="License: ISC">
-  </a>
-  <a href="https://twitter.com/intent/tweet?text=Check+out+venture-CLI+-+Product+Thinking+%2B+Documentation+Engine+for+AI+agents&url=https://github.com/your-repo/venture-cli">
-    <img src="https://img.shields.io/twitter/url/https/shields.io.svg?label=Tweet" alt="Tweet">
+  <a href="https://opensource.org/licenses/MIT">
+    <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT">
   </a>
 </p>
 
@@ -35,36 +32,57 @@ venture-CLI is a developer tool that acts as a **Product Thinking + Documentatio
 
 ## Quick Start
 
+### Magic Mode (One Command)
+
 ```bash
-# 1. Clone & install
-npm install
+# Install globally
+npm install -g venture
 
-# 2. Build
-npm run build
-
-# 3. Initialize a project
-node dist/index.js init -n "MyApp" -t "WEB_APP"
-
-# 4. Brainstorm (interactive)
-node dist/index.js
-
-# 5. Generate artifacts
-node dist/index.js write
+# Generate entire project from idea
+venture create "I want to build a task management SaaS for teams"
 ```
 
-**That's it!** Your project now has:
-- `/docs/` with PRD, Tech Stack, Data Model, API Spec, AGENTS.md
-- `/docs/samples/` with reference examples
+That's it! In one command, you get:
+- `/docs/01-PRD.md` - Product Requirements
+- `/docs/02-DESIGN_GUIDELINES.md` - Design Guidelines
+- `/docs/03-TECH_STACK.md` - Tech Stack Recommendation
+- `/docs/04-DATA_MODEL.md` - Data Model
+- `/docs/05-API_SPEC.md` - API Specification
+- `/docs/AGENTS.md` - Agent Configuration
+- `/docs/TIMELINE.md` - Project Timeline
+- Project folder structure
+
+### Interactive Mode
+
+```bash
+# Clone & build
+git clone https://github.com/prabes/venture-cli.git
+cd venture-cli
+npm install
+npm run build
+
+# Interactive brainstorming
+venture
+
+# Generate artifacts
+venture write
+```
 
 ---
 
 ## Installation
 
-### Local Development
+### From npm (Recommended)
+
+```bash
+npm install -g venture
+```
+
+### From Source
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-repo/venture-cli.git
+git clone https://github.com/prabes/venture-cli.git
 cd venture-cli
 
 # Install dependencies
