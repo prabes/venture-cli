@@ -1,7 +1,10 @@
-import { Context, ArtifactType, AgentScope } from '../../types';
+import { Context, ArtifactType, AgentScope, PRDContext, TechStackContext, DataModelContext } from '../../types';
 
 export interface TemplateContext extends Context {
   generatedAt: string;
+  prd?: PRDContext;
+  techStack?: TechStackContext;
+  dataModel?: DataModelContext;
 }
 
 export const PRD_TEMPLATE = `
@@ -196,7 +199,20 @@ export const AGENTS_TEMPLATE = (scope: AgentScope) => `
 
 ## Overview
 
-This document defines the coding rules and constraints for the ${scope.name} scope.
+${scope.description || `This document defines the coding rules and constraints for the ${scope.name} scope.`}
+
+## Core Philosophy
+
+${scope.philosophy || '- Think like a product strategist.\n- Output like a compiler.'}
+
+## System Architecture
+
+### Core Modules
+${scope.architecture || 'Define the core modules and their responsibilities.'}
+
+## Execution Flow
+
+${scope.executionFlow || 'Define how the system executes workflows.'}
 
 ## Responsibilities
 
@@ -210,6 +226,31 @@ ${scope.constraints.map(c => `- ${c}`).join('\n')}
 
 ${scope.codingRules.map(r => `- ${r}`).join('\n')}
 
+## File System Rules
+
+- All generated artifacts go to: \`/docs\`
+- Context stored in: \`/.venture\`
+- Never write outside project root
+- Never overwrite without confirmation
+
+## State Management
+
+- Maintain session state in \`/.venture/session.json\`
+- Track: current mode, context completeness, generated artifacts, user decisions
+
+## Safety & Constraints
+
+NEVER:
+- Generate incomplete PRDs
+- Skip context validation
+- Mix brainstorming with writing
+- Assume missing business logic
+
+ALWAYS:
+- Ask when unclear
+- Validate before writing
+- Structure outputs cleanly
+
 ## Do's
 
 ${scope.doList.map(d => `- ${d}`).join('\n')}
@@ -217,6 +258,18 @@ ${scope.doList.map(d => `- ${d}`).join('\n')}
 ## Don'ts
 
 ${scope.dontList.map(d => `- ${d}`).join('\n')}
+
+## Success Criteria
+
+The system is successful if:
+- User can go from idea → full repo + docs
+- Minimal back-and-forth required
+- Outputs are directly usable by coding agents
+
+## Golden Rule
+
+Think like a product strategist.
+Output like a compiler.
 `;
 
 export const TIMELINE_TEMPLATE = `
@@ -288,26 +341,86 @@ export const DESIGN_GUIDELINES_TEMPLATE = `
 
 export class TemplateEngine {
   private context: TemplateContext;
+  private prdFields: Record<string, string>;
+  private techStackFields: Record<string, string>;
 
   constructor(context: Context) {
     this.context = {
       ...context,
       generatedAt: new Date().toISOString(),
+      prd: context.prd || {},
+      techStack: context.techStack || {},
+      dataModel: context.dataModel || {},
     };
+
+    this.prdFields = this.flattenPRDFields(context.prd || {});
+    this.techStackFields = this.flattenTechStackFields(context.techStack || {});
+  }
+
+  private flattenPRDFields(prd: PRDContext): Record<string, string> {
+    const fields: Record<string, string> = {};
+    
+    if (prd.problemStatement) fields.problemStatement = prd.problemStatement;
+    if (prd.productVision) fields.productVision = prd.productVision;
+    if (prd.primaryGoals) fields.primaryGoals = prd.primaryGoals.join('\n- ');
+    if (prd.secondaryGoals) fields.secondaryGoals = prd.secondaryGoals.join('\n- ');
+    if (prd.primaryUsers) fields.primaryUsers = prd.primaryUsers;
+    if (prd.secondaryUsers) fields.secondaryUsers = prd.secondaryUsers;
+    if (prd.coreConcept) fields.coreConcept = prd.coreConcept;
+    if (prd.keyFeatures) fields.keyFeatures = prd.keyFeatures.map(f => `- ${f}`).join('\n');
+    if (prd.userFlow) fields.userFlow = prd.userFlow;
+    if (prd.mvpFeatures) fields.mvpFeatures = prd.mvpFeatures.map(f => `- ${f}`).join('\n');
+    if (prd.postMvpFeatures) fields.postMvpFeatures = prd.postMvpFeatures.map(f => `- ${f}`).join('\n');
+    if (prd.nonGoals) fields.nonGoals = prd.nonGoals.map(n => `- ${n}`).join('\n');
+    if (prd.successMetrics) fields.successMetrics = prd.successMetrics.map(s => `- ${s}`).join('\n');
+    if (prd.constraints) fields.constraints = prd.constraints;
+    if (prd.designPrinciples) fields.designPrinciples = prd.designPrinciples.map(d => `- ${d}`).join('\n');
+    
+    return fields;
+  }
+
+  private flattenTechStackFields(techStack: TechStackContext): Record<string, string> {
+    const fields: Record<string, string> = {};
+    
+    if (techStack.frontendFramework) fields.frontendFramework = techStack.frontendFramework;
+    if (techStack.frontendLibraries) fields.frontendLibraries = techStack.frontendLibraries;
+    if (techStack.frontendState) fields.frontendState = techStack.frontendState;
+    if (techStack.backendRuntime) fields.backendRuntime = techStack.backendRuntime;
+    if (techStack.backendFramework) fields.backendFramework = techStack.backendFramework;
+    if (techStack.apiStyle) fields.apiStyle = techStack.apiStyle;
+    if (techStack.primaryDatabase) fields.primaryDatabase = techStack.primaryDatabase;
+    if (techStack.caching) fields.caching = techStack.caching;
+    if (techStack.hosting) fields.hosting = techStack.hosting;
+    if (techStack.cicd) fields.cicd = techStack.cicd;
+    
+    return fields;
+  }
+
+  private getValueForPlaceholder(key: string): string {
+    if (key === 'projectName') return this.context.projectName || 'Untitled Project';
+    if (key === 'projectType') return this.context.projectType || 'Unknown';
+    if (key === 'generatedAt') return this.context.generatedAt;
+    if (key === 'version') return '1.0.0';
+    
+    if (this.prdFields[key]) return this.prdFields[key];
+    if (this.techStackFields[key]) return this.techStackFields[key];
+    
+    return `[${key}]`;
   }
 
   public render(template: string): string {
     let result = template;
 
-    result = result.replace(/\{\{projectName\}\}/g, this.context.projectName || 'Untitled Project');
-    result = result.replace(/\{\{projectType\}\}/g, this.context.projectType || 'Unknown');
-    result = result.replace(/\{\{generatedAt\}\}/g, this.context.generatedAt);
-    result = result.replace(/\{\{version\}\}/g, '1.0.0');
+    result = result.replace(/\{\{projectName\}\}/g, this.getValueForPlaceholder('projectName'));
+    result = result.replace(/\{\{projectType\}\}/g, this.getValueForPlaceholder('projectType'));
+    result = result.replace(/\{\{generatedAt\}\}/g, this.getValueForPlaceholder('generatedAt'));
+    result = result.replace(/\{\{version\}\}/g, this.getValueForPlaceholder('version'));
 
     const placeholders = template.match(/\{\{[\w.]+\}\}/g) || [];
     placeholders.forEach((placeholder) => {
       const key = placeholder.replace(/\{|\}/g, '');
-      result = result.replace(placeholder, `[${key}]`);
+      const value = this.getValueForPlaceholder(key);
+      result = result.replace(placeholder, value || `[${key}]`);
     });
 
     return result;

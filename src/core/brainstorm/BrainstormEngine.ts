@@ -1,6 +1,7 @@
 import inquirer from 'inquirer';
-import { Context, BrainstormOutput, Mode } from '../../types';
+import { Context, BrainstormOutput, Mode, PRDContext, TechStackContext } from '../../types';
 import { ContextManager } from '../context/ContextManager';
+import { ContextMapper } from '../mapper/ContextMapper';
 
 const MAX_ITERATIONS = 5;
 
@@ -87,6 +88,7 @@ export class BrainstormEngine {
 
   private identifyGaps(): string[] {
     const gaps: string[] = [];
+    const inputLower = (this.context.userInput || '').toLowerCase();
 
     if (!this.context.projectName) {
       gaps.push('Project name not defined');
@@ -94,8 +96,34 @@ export class BrainstormEngine {
     if (!this.context.projectType) {
       gaps.push('Project type not specified');
     }
-    if (!this.context.userInput || this.context.userInput.length < 50) {
+    if (!this.context.userInput || this.context.userInput.length < 20) {
       gaps.push('Project description is too brief');
+    }
+
+    const prd = this.context.prd || {};
+    const techStack = this.context.techStack || {};
+
+    if (!prd.problemStatement && !inputLower.includes('problem') && !inputLower.includes('solving')) {
+      gaps.push('Problem statement not identified');
+    }
+    if (!prd.primaryGoals || prd.primaryGoals.length === 0) {
+      gaps.push('Primary goals not defined');
+    }
+    if (!prd.primaryUsers && !inputLower.includes('user')) {
+      gaps.push('Target users not specified');
+    }
+    if (!prd.keyFeatures || prd.keyFeatures.length === 0) {
+      gaps.push('Key features not identified');
+    }
+
+    if (!techStack.frontendFramework) {
+      gaps.push('Frontend framework not chosen');
+    }
+    if (!techStack.backendRuntime) {
+      gaps.push('Backend runtime not chosen');
+    }
+    if (!techStack.primaryDatabase) {
+      gaps.push('Database not specified');
     }
 
     return gaps;
@@ -103,12 +131,29 @@ export class BrainstormEngine {
 
   private generateSuggestions(): string[] {
     const suggestions: string[] = [];
+    const inputLower = (this.context.userInput || '').toLowerCase();
 
     if (!this.context.projectType) {
       suggestions.push('Define the project type to enable appropriate tech stack suggestions');
     }
-    if (!this.context.existingDocs || this.context.existingDocs.length === 0) {
-      suggestions.push('Consider documenting existing requirements');
+
+    const prd = this.context.prd || {};
+    const techStack = this.context.techStack || {};
+
+    if (!prd.problemStatement) {
+      suggestions.push('Define the problem you are solving to clarify product direction');
+    }
+    if (prd.primaryGoals && prd.primaryGoals.length < 2) {
+      suggestions.push('Consider adding more primary goals to define scope');
+    }
+    if (!prd.keyFeatures || prd.keyFeatures.length < 3) {
+      suggestions.push('List at least 3 key features for MVP');
+    }
+    if (!techStack.primaryDatabase && inputLower.includes('data')) {
+      suggestions.push('Choose a database technology based on data needs');
+    }
+    if (!prd.successMetrics || prd.successMetrics.length === 0) {
+      suggestions.push('Define success metrics to measure product progress');
     }
 
     return suggestions;
@@ -123,10 +168,36 @@ export class BrainstormEngine {
     if (gaps.includes('Project type not specified')) {
       questions.push('What type of application are you building? (Web, Mobile, SaaS, CLI, AI)');
     }
+    if (gaps.includes('Problem statement not identified')) {
+      questions.push('What specific problem does your product solve?');
+    }
+    if (gaps.includes('Primary goals not defined')) {
+      questions.push('What are the top 3 goals you want to achieve?');
+    }
+    if (gaps.includes('Target users not specified')) {
+      questions.push('Who are your target users? Describe them briefly.');
+    }
+    if (gaps.includes('Key features not identified')) {
+      questions.push('What are the must-have features for your MVP?');
+    }
+    if (gaps.includes('Frontend framework not chosen')) {
+      questions.push('Do you have a preference for the frontend framework? (React, Vue, Angular)');
+    }
+    if (gaps.includes('Backend runtime not chosen')) {
+      questions.push('Do you have a preference for the backend? (Node, Python, Go, Rust)');
+    }
+    if (gaps.includes('Database not specified')) {
+      questions.push('What type of data will you store? (relational, document, key-value)');
+    }
+    if (gaps.includes('Success metrics not defined')) {
+      questions.push('How will you measure success? (users, revenue, engagement)');
+    }
 
-    questions.push('Who are your target users?');
-    questions.push('What is the core problem you\'re solving?');
-    questions.push('What similar products exist and how is yours different?');
+    if (questions.length === 0) {
+      questions.push('Who are your target users?');
+      questions.push('What is the core problem you\'re solving?');
+      questions.push('What similar products exist and how is yours different?');
+    }
 
     return questions;
   }
@@ -151,16 +222,41 @@ export class BrainstormEngine {
         answers[q] = answer;
       }
 
+      const prdUpdate: Partial<Context['prd']> = {};
+      const techStackUpdate: Partial<Context['techStack']> = {};
       const contextUpdate: Partial<Context> = {};
+
       for (const [question, answer] of Object.entries(answers)) {
-        if (question.toLowerCase().includes('name') && !this.context.projectName) {
+        const qLower = question.toLowerCase();
+        
+        if (qLower.includes('name') && !this.context.projectName) {
           contextUpdate.projectName = answer;
-        } else if (question.toLowerCase().includes('type') && !this.context.projectType) {
+        } else if (qLower.includes('type') && !this.context.projectType) {
           contextUpdate.projectType = answer as any;
-        } else if (question.toLowerCase().includes('target users')) {
-          contextUpdate.userInput = (this.context.userInput || '') + `\nTarget Users: ${answer}`;
+        } else if (qLower.includes('problem')) {
+          prdUpdate.problemStatement = answer;
+        } else if (qLower.includes('goal')) {
+          prdUpdate.primaryGoals = answer.split(/[,;]/).map(g => g.trim()).filter(g => g);
+        } else if (qLower.includes('target user') || qLower.includes('who are')) {
+          prdUpdate.primaryUsers = answer;
+        } else if (qLower.includes('feature')) {
+          prdUpdate.keyFeatures = answer.split(/[,;]/).map(f => f.trim()).filter(f => f);
+        } else if (qLower.includes('frontend') || qLower.includes('react') || qLower.includes('vue')) {
+          techStackUpdate.frontendFramework = answer;
+        } else if (qLower.includes('backend') || qLower.includes('node') || qLower.includes('python')) {
+          techStackUpdate.backendRuntime = answer;
+        } else if (qLower.includes('data') || qLower.includes('database') || qLower.includes('sql')) {
+          techStackUpdate.primaryDatabase = answer;
+        } else if (qLower.includes('success') || qLower.includes('measure')) {
+          prdUpdate.successMetrics = answer.split(/[,;]/).map(m => m.trim()).filter(m => m);
         }
       }
+
+      const mapper = new ContextMapper({ ...this.context, ...contextUpdate });
+      const mapped = mapper.map();
+
+      contextUpdate.prd = { ...mapped.prd, ...prdUpdate };
+      contextUpdate.techStack = { ...mapped.techStack, ...techStackUpdate };
 
       this.context = this.contextManager.mergeContext(this.context, contextUpdate);
       await this.contextManager.saveContext(this.context);

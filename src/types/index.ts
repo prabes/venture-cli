@@ -27,12 +27,71 @@ export enum ContextCase {
   FULL_CONTEXT = 'FULL_CONTEXT',
 }
 
+export interface PRDContext {
+  problemStatement?: string;
+  productVision?: string;
+  primaryGoals?: string[];
+  secondaryGoals?: string[];
+  primaryUsers?: string;
+  secondaryUsers?: string;
+  coreConcept?: string;
+  keyFeatures?: string[];
+  userFlow?: string;
+  mvpFeatures?: string[];
+  postMvpFeatures?: string[];
+  nonGoals?: string[];
+  successMetrics?: string[];
+  constraints?: string;
+  designPrinciples?: string[];
+}
+
+export interface TechStackContext {
+  frontendFramework?: string;
+  frontendLibraries?: string;
+  frontendState?: string;
+  backendRuntime?: string;
+  backendFramework?: string;
+  apiStyle?: string;
+  primaryDatabase?: string;
+  caching?: string;
+  hosting?: string;
+  cicd?: string;
+}
+
+export interface DataModelContext {
+  entities?: Entity[];
+  relationships?: Relationship[];
+  indexes?: string[];
+  enums?: string[];
+}
+
+export interface Entity {
+  name: string;
+  fields: Field[];
+}
+
+export interface Field {
+  name: string;
+  type: string;
+  required: boolean;
+  description?: string;
+}
+
+export interface Relationship {
+  from: string;
+  to: string;
+  type: 'one-to-one' | 'one-to-many' | 'many-to-many';
+}
+
 export interface Context {
   userInput: string;
   existingDocs: string[];
   previousOutputs: Artifact[];
   projectName?: string;
   projectType?: ProductType;
+  prd?: PRDContext;
+  techStack?: TechStackContext;
+  dataModel?: DataModelContext;
 }
 
 export interface Session {
@@ -91,6 +150,10 @@ export interface UserPreferences {
 export interface AgentScope {
   name: string;
   type: 'root' | 'backend' | 'frontend' | 'agent';
+  description?: string;
+  philosophy?: string;
+  architecture?: string;
+  executionFlow?: string;
   responsibilities: string[];
   constraints: string[];
   codingRules: string[];
