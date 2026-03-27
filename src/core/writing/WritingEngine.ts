@@ -131,33 +131,61 @@ export class WritingEngine {
   }
 
   private generateAgentsTemplate(): string {
+    const projectName = this.context.projectName || 'Project';
+    
     const rootScope: AgentScope = {
-      name: 'System',
+      name: projectName,
       type: 'root',
+      description: `${projectName} is a system-level tool that acts as a Product Thinking + Documentation Engine. This tool helps users think through product ideas and convert them into structured artifacts.`,
+      philosophy: '- Think like a product strategist\n- Output like a compiler\n- Never mix brainstorming with writing',
+      architecture: `/core
+  /brainstorm        → thinking engine
+  /writing           → artifact generator
+  /context           → context builder & refinement
+  /repo              → repo structure + scaffolding
+  /agents            → agent file generation
+
+/cli
+  /commands          → CLI commands
+  /interactive       → default interactive mode
+
+/docs
+  → generated artifacts`,
+      executionFlow: `User Input → Context Engine → Brainstorm Engine → User Confirmation → Writing Engine → Repo + Artifacts Output`,
       responsibilities: [
         'Coordinate between frontend and backend agents',
         'Ensure consistency across all generated code',
         'Manage context and state across agent sessions',
+        'Maintain separation between Brainstorm and Writing modes',
       ],
       constraints: [
         'All code must follow the project conventions',
         'No modifications to core types without approval',
         'Keep artifacts in sync with context',
+        'Never mix brainstorming with writing in implementation',
       ],
       codingRules: [
         'Use TypeScript for all new code',
         'Follow existing naming conventions',
         'Include tests for new features',
+        'Output must be structured, explicit, unambiguous',
+        'Avoid fuzzy language, missing contracts, implicit assumptions',
       ],
       doList: [
         'Document all public APIs',
         'Use type-safe patterns',
         'Keep functions small and focused',
+        'Ask when unclear',
+        'Validate before writing',
+        'Structure outputs cleanly',
       ],
       dontList: [
         'Don\'t use any types',
         'Don\'t skip error handling',
         'Don\'t commit secrets',
+        'Don\'t generate incomplete PRDs',
+        'Don\'t skip context validation',
+        'Don\'t assume missing business logic',
       ],
     };
 
