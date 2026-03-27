@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Venture-CLI — Project Timeline</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0d1117;
+            --bg2: #13191f;
+            --surface: #1a2130;
+            --surface2: #212c3f;
+            --border: #2a3a52;
+            --border-hi: #3b5278;
+
+            --txt-1: #dce6f5;
+            --txt-2: #7a93b8;
+            --txt-3: #435570;
+
+            --blue: #3d8ef0;
+            --blue-dim: rgba(61, 142, 240, 0.12);
+            --blue-br: rgba(61, 142, 240, 0.32);
+
+            --green: #2ec27e;
+            --green-dim: rgba(46, 194, 126, 0.12);
+            --green-br: rgba(46, 194, 126, 0.32);
+
+            --amber: #e8a020;
+            --amber-dim: rgba(232, 160, 32, 0.12);
+            --amber-br: rgba(232, 160, 32, 0.3);
+
+            --red: #e05c5c;
+            --red-dim: rgba(224, 92, 92, 0.12);
+            --red-br: rgba(224, 92, 92, 0.3);
+
+            --violet: #9b78f0;
+            --violet-dim: rgba(155, 120, 240, 0.12);
+            --violet-br: rgba(155, 120, 240, 0.3);
+
+            --orange: #e8793a;
+            --orange-dim: rgba(232, 121, 58, 0.12);
+            --orange-br: rgba(232, 121, 58, 0.3);
+
+            --mono: "IBM Plex Mono", monospace;
+            --sans: "DM Sans", sans-serif;
+            --r: 10px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--txt-1);
+            font-family: var(--sans);
+            line-height: 1.55;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: radial-gradient(circle,
+                    rgba(61, 142, 240, 0.07) 1px,
+                    transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        header {
+            position: relative;
+            z-index: 10;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 40px 60px 32px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--violet), var(--blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--mono);
+            font-size: 17px;
+            font-weight: 600;
+            color: #fff;
+            flex-shrink: 0;
+            letter-spacing: -1px;
+        }
+
+        .brand-label {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--txt-3);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        h1 em {
+            font-style: normal;
+            color: var(--violet);
+        }
+
+        .header-sub {
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--txt-3);
+            margin-top: 7px;
+        }
+
+        .stat-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .stat-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 16px 22px;
+            min-width: 96px;
+            text-align: center;
+        }
+
+        .stat-box .n {
+            font-family: var(--mono);
+            font-size: 30px;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .stat-box .l {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--txt-3);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 5px;
+        }
+
+        .toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 60px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tbar-label {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--txt-3);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 16px;
+            border-radius: 7px;
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--txt-2);
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s;
+            letter-spacing: 0.03em;
+        }
+
+        .chip .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .chip:hover {
+            border-color: var(--border-hi);
+        }
+
+        .chip.active.ns {
+            color: var(--txt-1);
+            border-color: var(--border-hi);
+            background: var(--surface2);
+        }
+
+        .chip.active.ip {
+            color: var(--blue);
+            border-color: var(--blue-br);
+            background: var(--blue-dim);
+        }
+
+        .chip.active.dn {
+            color: var(--green);
+            border-color: var(--green-br);
+            background: var(--green-dim);
+        }
+
+        .chip.active.bl {
+            color: var(--red);
+            border-color: var(--red-br);
+            background: var(--red-dim);
+        }
+
+        .reload-btn {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 7px;
+            background: var(--blue-dim);
+            border: 1px solid var(--blue-br);
+            color: var(--blue);
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            transition: all 0.15s;
+        }
+
+        .reload-btn:hover {
+            background: rgba(61, 142, 240, 0.2);
+        }
+
+        .reload-btn.spin svg {
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .server-msg {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--amber);
+            padding: 5px 12px;
+            border-radius: 6px;
+            background: var(--amber-dim);
+            border: 1px solid var(--amber-br);
+        }
+
+        main {
+            position: relative;
+            z-index: 10;
+            padding: 44px 60px 120px;
+            max-width: 1500px;
+        }
+
+        .center-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 55vh;
+            gap: 18px;
+            text-align: center;
+            padding: 48px;
+        }
+
+        .center-state .emoji {
+            font-size: 56px;
+        }
+
+        .center-state h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .center-state p {
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--txt-2);
+            max-width: 520px;
+            line-height: 1.8;
+        }
+
+        .center-state code {
+            display: inline-block;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 3px 10px;
+            color: var(--amber);
+            font-size: 13px;
+        }
+
+        .phase {
+            margin-bottom: 60px;
+        }
+
+        .phase-hdr {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .phase-pill {
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 6px;
+        }
+
+        .phase-pill.p0 {
+            background: var(--violet-dim);
+            color: var(--violet);
+            border: 1px solid var(--violet-br);
+        }
+
+        .phase-pill.p1 {
+            background: var(--orange-dim);
+            color: var(--orange);
+            border: 1px solid var(--orange-br);
+        }
+
+        .phase-title {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .phase-desc {
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--txt-3);
+            margin-left: auto;
+        }
+
+        .gate {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: -4px 0 36px;
+            padding: 22px 30px;
+            border: 1px solid var(--violet-br);
+            border-radius: var(--r);
+            background: var(--violet-dim);
+        }
+
+        .gate-ico {
+            font-size: 28px;
+        }
+
+        .gate-text h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--violet);
+            margin-bottom: 4px;
+        }
+
+        .gate-text p {
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--txt-2);
+        }
+
+        .gate-badge {
+            margin-left: auto;
+            font-family: var(--mono);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 9px 20px;
+            border-radius: 7px;
+        }
+
+        .gate-badge.locked {
+            background: var(--red-dim);
+            color: var(--red);
+            border: 1px solid var(--red-br);
+        }
+
+        .gate-badge.unlocked {
+            background: var(--green-dim);
+            color: var(--green);
+            border: 1px solid var(--green-br);
+        }
+
+        .cross-bar {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            margin-bottom: 26px;
+            padding: 14px 20px;
+            background: var(--amber-dim);
+            border: 1px solid var(--amber-br);
+            border-radius: 8px;
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--amber);
+        }
+
+        .epics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 20px;
+        }
+
+        .epic-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            overflow: hidden;
+            transition:
+                box-shadow 0.2s,
+                transform 0.15s,
+                border-color 0.2s;
+        }
+
+        .epic-card:hover {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .epic-card::before {
+            content: "";
+            display: block;
+            height: 4px;
+        }
+
+        .epic-card.s-not-started::before {
+            background: var(--border-hi);
+        }
+
+        .epic-card.s-in-progress::before {
+            background: linear-gradient(90deg, var(--violet), var(--blue));
+        }
+
+        .epic-card.s-done::before {
+            background: var(--green);
+        }
+
+        .epic-card.s-blocked::before {
+            background: var(--red);
+        }
+
+        .epic-card.s-in-progress {
+            border-color: var(--blue-br);
+        }
+
+        .epic-card.s-done {
+            border-color: var(--green-br);
+            opacity: 0.74;
+        }
+
+        .epic-card.s-blocked {
+            border-color: var(--red-br);
+        }
+
+        .epic-hdr {
+            padding: 22px 26px 18px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .epic-id-tag {
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--txt-3);
+            letter-spacing: 0.07em;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 5px;
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+        .epic-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .epic-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .epic-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .tag {
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--txt-3);
+        }
+
+        .prog-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .prog-track {
+            flex: 1;
+            height: 6px;
+            background: var(--surface2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .prog-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--violet), var(--green));
+            transition: width 0.5s ease;
+        }
+
+        .prog-lbl {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--txt-3);
+            flex-shrink: 0;
+        }
+
+        .epic-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+
+        .status-badge .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status-badge.not-started {
+            background: var(--surface2);
+            color: var(--txt-2);
+            border-color: var(--border-hi);
+        }
+
+        .status-badge.in-progress {
+            background: var(--blue-dim);
+            color: var(--blue);
+            border-color: var(--blue-br);
+        }
+
+        .status-badge.done {
+            background: var(--green-dim);
+            color: var(--green);
+            border-color: var(--green-br);
+        }
+
+        .status-badge.blocked {
+            background: var(--red-dim);
+            color: var(--red);
+            border-color: var(--red-br);
+        }
+
+        .chevron {
+            font-size: 13px;
+            color: var(--txt-3);
+            transition: transform 0.2s;
+        }
+
+        .epic-card.open .chevron {
+            transform: rotate(180deg);
+        }
+
+        .primer-btn {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            color: var(--txt-3);
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 5px 12px;
+            cursor: pointer;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            transition: all 0.15s;
+        }
+
+        .primer-btn:hover {
+            color: var(--blue);
+            border-color: var(--blue-br);
+        }
+
+        .banner {
+            margin: 0 26px;
+            padding: 12px 16px;
+            border-radius: 7px;
+            font-family: var(--mono);
+            font-size: 13px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            margin-top: 16px;
+        }
+
+        .banner.block {
+            background: var(--red-dim);
+            color: var(--red);
+            border: 1px solid var(--red-br);
+        }
+
+        .banner.cross {
+            background: var(--amber-dim);
+            color: var(--amber);
+            border: 1px solid var(--amber-br);
+        }
+
+        .tasks-wrap {
+            display: none;
+        }
+
+        .epic-card.open .tasks-wrap {
+            display: block;
+        }
+
+        .task-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 15px 26px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.1s;
+        }
+
+        .task-row:last-child {
+            border-bottom: none;
+        }
+
+        .task-row:hover {
+            background: var(--surface2);
+        }
+
+        .task-row.cross-dep {
+            border-left: 3px solid var(--amber);
+            padding-left: 23px;
+        }
+
+        .task-id {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--txt-3);
+            flex-shrink: 0;
+            min-width: 84px;
+            padding-top: 3px;
+        }
+
+        .task-title {
+            font-size: 14px;
+            color: var(--txt-2);
+            flex: 1;
+            line-height: 1.45;
+        }
+
+        .task-row.cross-dep .task-title::after {
+            content: " ⚡";
+            color: var(--amber);
+            font-size: 12px;
+        }
+
+        .task-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .repo-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--violet);
+        }
+
+        .task-badge {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 5px;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .task-badge.not-started {
+            background: var(--surface2);
+            color: var(--txt-3);
+            border-color: var(--border);
+        }
+
+        .task-badge.in-progress {
+            background: var(--blue-dim);
+            color: var(--blue);
+            border-color: var(--blue-br);
+        }
+
+        .task-badge.done {
+            background: var(--green-dim);
+            color: var(--green);
+            border-color: var(--green-br);
+        }
+
+        .task-badge.blocked {
+            background: var(--red-dim);
+            color: var(--red);
+            border-color: var(--red-br);
+        }
+
+        #primer-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: var(--bg2);
+            border-top: 1px solid var(--border-hi);
+            padding: 18px 60px;
+            display: none;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        #primer-panel.open {
+            display: flex;
+        }
+
+        #primer-panel label {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--txt-3);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            flex-shrink: 0;
+        }
+
+        #primer-text {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--border-hi);
+            border-radius: 8px;
+            color: var(--txt-1);
+            font-family: var(--mono);
+            font-size: 12px;
+            padding: 12px 18px;
+            outline: none;
+            resize: none;
+            height: 52px;
+            transition:
+                height 0.2s,
+                border-color 0.15s;
+        }
+
+        #primer-text:focus {
+            border-color: var(--blue);
+            height: 130px;
+        }
+
+        .copy-btn {
+            background: var(--blue-dim);
+            border: 1px solid var(--blue-br);
+            border-radius: 7px;
+            color: var(--blue);
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 12px 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            transition: all 0.15s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(61, 142, 240, 0.22);
+        }
+
+        .close-x {
+            background: none;
+            border: none;
+            color: var(--txt-3);
+            cursor: pointer;
+            font-size: 20px;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+
+        .close-x:hover {
+            color: var(--txt-1);
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 90px;
+            right: 44px;
+            z-index: 9999;
+            background: var(--surface2);
+            border: 1px solid var(--border-hi);
+            border-radius: 9px;
+            padding: 15px 24px;
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--txt-1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+            transform: translateY(16px);
+            opacity: 0;
+            transition: all 0.2s ease;
+            pointer-events: none;
+            max-width: 360px;
+        }
+
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        ::-webkit-scrollbar {
+            width: 7px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-hi);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 800px) {
+
+            header,
+            main,
+            .toolbar,
+            #primer-panel {
+                padding-left: 22px;
+                padding-right: 22px;
+            }
+
+            .epics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .phase-desc,
+            .stat-row {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div>
+            <div class="brand">
+                <div class="brand-icon">VC</div>
+                <div class="brand-label">venture-cli / workspace</div>
+            </div>
+            <h1>Project <em>Timeline</em></h1>
+            <div class="header-sub" id="last-updated">Loading TIMELINE-1.md…</div>
+        </div>
+        <div class="stat-row" id="stats"></div>
+    </header>
+
+    <div class="toolbar">
+        <span class="tbar-label">Show:</span>
+        <span class="chip active ns" data-s="not-started" onclick="toggleFilter(this)"><span class="dot"></span>Not
+            Started</span>
+        <span class="chip active ip" data-s="in-progress" onclick="toggleFilter(this)"><span class="dot"></span>In
+            Progress</span>
+        <span class="chip active dn" data-s="done" onclick="toggleFilter(this)"><span class="dot"></span>Done</span>
+        <span class="chip active bl" data-s="blocked" onclick="toggleFilter(this)"><span
+                class="dot"></span>Blocked</span>
+        <button class="reload-btn" id="reload-btn" onclick="load(true)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M1 4v6h6M23 20v-6h-6" />
+                <path d="M20.49 9A9 9 0 005.64 5.64L1 10M23 14l-4.64 4.36A9 9 0 013.51 15" />
+            </svg>
+            Reload
+        </button>
+        <span class="server-msg" id="server-msg" style="display: none">⚠ Needs local server — see below</span>
+    </div>
+
+    <main id="main"></main>
+
+    <div id="primer-panel">
+        <label>Agent Primer</label>
+        <textarea id="primer-text" readonly></textarea>
+        <button class="copy-btn" onclick="copyPrimer()">Copy</button>
+        <button class="close-x" onclick="closePrimer()">✕</button>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // ── CONFIG ────────────────────────────────
+        const MD_FILE = "timeline.md";
+        const POLL_MS = 300000;
+
+        // ── STATE ─────────────────────────────────
+        let data = null;
+        let filters = new Set(["not-started", "in-progress", "done", "blocked"]);
+
+        // ── BOOT ──────────────────────────────────
+        load(false);
+        setInterval(() => {
+            if (data) load(false);
+        }, POLL_MS);
+
+        // ── FETCH + PARSE ─────────────────────────
+        async function load(showSpinner) {
+            const btn = document.getElementById("reload-btn");
+            if (showSpinner) btn.classList.add("spin");
+            try {
+                const res = await fetch(MD_FILE + "?t=" + Date.now());
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                data = parse(await res.text());
+                render();
+                document.getElementById("server-msg").style.display = "none";
+                if (showSpinner)
+                    toast("Reloaded — " + new Date().toLocaleTimeString());
+            } catch {
+                showFallback();
+            } finally {
+                btn.classList.remove("spin");
+            }
+        }
+
+        function showFallback() {
+            document.getElementById("server-msg").style.display = "";
+            document.getElementById("last-updated").textContent =
+                "Needs a local server to load";
+            document.getElementById("stats").innerHTML = "";
+            document.getElementById("main").innerHTML = `
+    <div class="center-state">
+      <div class="emoji">📂</div>
+      <h2>Serve locally to enable auto-reload</h2>
+      <p>Browsers block direct file reading from <code>file://</code> URLs.<br>
+      Run one of these commands from the project root and open<br>
+      <code>http://localhost:8080/timeline.html</code></p>
+      <p>
+        <code>npx serve .</code><br><br>
+        <code>python3 -m http.server 8080</code><br><br>
+        <code>npx live-server --port=8080</code>
+      </p>
+      <p style="color:var(--txt-3)">The page polls every 10 seconds — just reload TIMELINE-1.md with the agent<br>and this dashboard updates automatically.</p>
+    </div>`;
+        }
+
+        // ── PARSER ────────────────────────────────
+        function parse(md) {
+            const lines = md.split("\n");
+            const phases = [];
+            let phase = null,
+                epic = null,
+                task = null,
+                lastUpdated = "";
+
+            const flushTask = () => {
+                if (task && epic) {
+                    epic.tasks.push(task);
+                    task = null;
+                }
+            };
+            const flushEpic = () => {
+                flushTask();
+                if (epic && phase) {
+                    phase.epics.push(epic);
+                    epic = null;
+                }
+            };
+
+            for (const raw of lines) {
+                const line = raw.trim();
+
+                if (line.startsWith("# Last Updated:")) {
+                    lastUpdated = line.slice(16).trim();
+                    continue;
+                }
+
+                if (line.startsWith("## PHASE 0")) {
+                    flushEpic();
+                    phase = {
+                        id: "p0",
+                        tag: "p0",
+                        label: "Phase 0",
+                        title: "Foundation",
+                        desc: "Lock the floor before building walls",
+                        gate: false,
+                        epics: [],
+                    };
+                    phases.push(phase);
+                    continue;
+                }
+                if (line.startsWith("## PHASE 1")) {
+                    flushEpic();
+                    phase = {
+                        id: "p1",
+                        tag: "p1",
+                        label: "Phase 1",
+                        title: "Features",
+                        desc: "Fully vertical slices — design + impl + test",
+                        gate: true,
+                        epics: [],
+                    };
+                    phases.push(phase);
+                    continue;
+                }
+                if (line.startsWith("EPIC:")) {
+                    flushEpic();
+                    epic = {
+                        id: line.slice(5).trim(),
+                        title: "",
+                        repo: "",
+                        sessions: "",
+                        status: "not-started",
+                        needs: [],
+                        blocks: [],
+                        desc: "",
+                        crossNote: "",
+                        tasks: [],
+                    };
+                    continue;
+                }
+                if (line.startsWith("TASK:")) {
+                    flushTask();
+                    task = {
+                        id: line.slice(5).trim(),
+                        title: "",
+                        repo: "",
+                        status: "not-started",
+                        cross: false,
+                        crossNote: "",
+                    };
+                    continue;
+                }
+
+                const ci = line.indexOf(":");
+                if (ci < 1) continue;
+                const k = line.slice(0, ci).trim();
+                const v = line.slice(ci + 1).trim();
+
+                if (task) {
+                    if (k === "TITLE") task.title = v;
+                    else if (k === "REPO") task.repo = v.toLowerCase();
+                    else if (k === "STATUS") task.status = v;
+                    else if (k === "CROSS_REPO_DEPENDENCY") {
+                        task.cross = true;
+                        task.crossNote = v;
+                    }
+                } else if (epic) {
+                    if (k === "TITLE") epic.title = v;
+                    else if (k === "REPO") epic.repo = v;
+                    else if (k === "SESSIONS") epic.sessions = v;
+                    else if (k === "STATUS") epic.status = v;
+                    else if (k === "NEEDS")
+                        epic.needs =
+                            v === "none" ? [] : v.split(",").map((s) => s.trim());
+                    else if (k === "BLOCKS")
+                        epic.blocks =
+                            v === "none" ? [] : v.split(",").map((s) => s.trim());
+                    else if (k === "DESCRIPTION") epic.desc = v;
+                    else if (k === "CROSS_REPO_DEPENDENCY") epic.crossNote = v;
+                }
+            }
+            flushEpic();
+            return {phases, lastUpdated};
+        }
+
+        // ── HELPERS ───────────────────────────────
+        function findEpic(id) {
+            if (!data) return null;
+            for (const p of data.phases)
+                for (const e of p.epics) if (e.id === id) return e;
+            return null;
+        }
+        function progress(epic) {
+            const done = epic.tasks.filter((t) => t.status === "done").length;
+            return {done, total: epic.tasks.length};
+        }
+        function isBlocked(epic) {
+            return (
+                epic.status !== "done" &&
+                epic.needs.some((id) => {
+                    const e = findEpic(id);
+                    return e && e.status !== "done";
+                })
+            );
+        }
+        function p0Done() {
+            const p = data?.phases.find((p) => p.id === "p0");
+            return p ? p.epics.every((e) => e.status === "done") : false;
+        }
+        function repoClass(r) {
+            return "cli";
+        }
+        function label(s) {
+            return (
+                {
+                    "not-started": "Not Started",
+                    "in-progress": "In Progress",
+                    done: "Done",
+                    blocked: "Blocked",
+                }[s] || s
+            );
+        }
+
+        // ── RENDER ────────────────────────────────
+        function render() {
+            if (!data) return;
+
+            document.getElementById("last-updated").textContent = data.lastUpdated
+                ? "Last updated: " + data.lastUpdated
+                : "TIMELINE-1.md loaded";
+
+            // Stats
+            let total = 0,
+                done = 0,
+                inprog = 0,
+                blocked = 0;
+            data.phases.forEach((p) =>
+                p.epics.forEach((e) => {
+                    total++;
+                    if (e.status === "done") done++;
+                    else if (e.status === "in-progress") inprog++;
+                    else if (e.status === "blocked") blocked++;
+                }),
+            );
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            document.getElementById("stats").innerHTML = `
+    <div class="stat-box"><div class="n">${total}</div><div class="l">Epics</div></div>
+    <div class="stat-box"><div class="n" style="color:var(--green)">${done}</div><div class="l">Done</div></div>
+    <div class="stat-box"><div class="n" style="color:var(--blue)">${inprog}</div><div class="l">Active</div></div>
+    <div class="stat-box"><div class="n" style="color:var(--red)">${blocked}</div><div class="l">Blocked</div></div>
+    <div class="stat-box"><div class="n" style="color:var(--violet)">${pct}%</div><div class="l">Complete</div></div>`;
+
+            const main = document.getElementById("main");
+            main.innerHTML = "";
+
+            data.phases.forEach((phase) => {
+                const block = document.createElement("div");
+                block.className = "phase";
+
+                block.innerHTML += `<div class="phase-hdr">
+      <span class="phase-pill ${phase.tag}">${phase.label}</span>
+      <span class="phase-title">${phase.title}</span>
+      <span class="phase-desc">${phase.desc}</span>
+    </div>`;
+
+                if (phase.gate) {
+                    const ok = p0Done();
+                    block.innerHTML += `
+        <div class="gate">
+          <div class="gate-ico">${ok ? "🔓" : "🔒"}</div>
+          <div class="gate-text">
+            <h3>Foundation Gate</h3>
+            <p>All Phase 0 epics must be <strong>Done</strong> before any Phase 1 epic starts</p>
+          </div>
+          <div class="gate-badge ${ok ? "unlocked" : "locked"}">${ok ? "UNLOCKED" : "LOCKED"}</div>
+        </div>`;
+                }
+
+                const grid = document.createElement("div");
+                grid.className = "epics-grid";
+
+                phase.epics.forEach((epic) => {
+                    if (!filters.has(epic.status)) return;
+
+                    const prog = progress(epic);
+                    const pct = prog.total
+                        ? Math.round((prog.done / prog.total) * 100)
+                        : 0;
+                    const blkd = isBlocked(epic);
+                    const isOpen = epic.status === "in-progress";
+
+                    const card = document.createElement("div");
+                    card.className = `epic-card s-${epic.status} ${isOpen ? "open" : ""}`;
+
+                    let banners = "";
+                    if (blkd) {
+                        const unmet = epic.needs.filter((d) => {
+                            const e = findEpic(d);
+                            return e && e.status !== "done";
+                        });
+                        banners += `<div class="banner block">🔒 Waiting on: <strong>${unmet.join(", ")}</strong></div>`;
+                    }
+                    if (epic.crossNote) {
+                        banners += `<div class="banner cross">⚡ ${epic.crossNote}</div>`;
+                    }
+                    if (banners) banners += `<div style="height:10px"></div>`;
+
+                    card.innerHTML = `
+        <div class="epic-hdr" onclick="toggleCard(this.parentElement)">
+          <div class="epic-id-tag">${epic.id}</div>
+          <div class="epic-body">
+            <div class="epic-title">${epic.title}</div>
+            <div class="epic-tags">
+              <span class="tag">${epic.repo}</span>
+              <span class="tag">${epic.sessions} sessions</span>
+            </div>
+            <div class="prog-row">
+              <div class="prog-track">
+                <div class="prog-fill" style="width:${pct}%"></div>
+              </div>
+              <div class="prog-lbl">${prog.done}/${prog.total}</div>
+            </div>
+          </div>
+          <div class="epic-right">
+            <span class="status-badge ${epic.status}">
+              <span class="dot"></span>${label(epic.status)}
+            </span>
+            <button class="primer-btn" onclick="event.stopPropagation();openPrimer('${epic.id}')">Primer</button>
+            <div class="chevron">▾</div>
+          </div>
+        </div>
+        ${banners}
+        <div class="tasks-wrap">
+          ${epic.tasks
+                            .map(
+                                (t) => `
+            <div class="task-row ${t.cross ? "cross-dep" : ""}" title="${t.cross ? t.crossNote : ""}">
+              <div class="task-id">${t.id}</div>
+              <div class="task-title">${t.title}</div>
+              <div class="task-right">
+                <div class="repo-dot ${repoClass(t.repo)}"></div>
+                <span class="task-badge ${t.status}">${label(t.status)}</span>
+              </div>
+            </div>`,
+                            )
+                            .join("")}
+        </div>`;
+
+                    grid.appendChild(card);
+                });
+
+                block.appendChild(grid);
+                main.appendChild(block);
+            });
+        }
+
+        // ── INTERACTIONS ──────────────────────────
+        function toggleCard(card) {
+            card.classList.toggle("open");
+        }
+
+        function toggleFilter(el) {
+            const s = el.dataset.s;
+            if (filters.has(s)) {
+                if (filters.size === 1) return;
+                filters.delete(s);
+                el.classList.remove("active");
+            } else {
+                filters.add(s);
+                el.classList.add("active");
+            }
+            render();
+        }
+
+        // ── PRIMER ────────────────────────────────
+        function openPrimer(epicId) {
+            const epic = findEpic(epicId);
+            if (!epic) return;
+            const remaining = epic.tasks.filter((t) => t.status !== "done");
+            const doneList = epic.tasks.filter((t) => t.status === "done");
+            const crossDeps = remaining.filter((t) => t.cross);
+
+            let p = `Epic: ${epic.id} — ${epic.title}\nRepo: ${epic.repo}\n\n`;
+            if (doneList.length)
+                p += `Already done:\n${doneList.map((t) => `  ✓ [${t.id}] ${t.title}`).join("\n")}\n\n`;
+            p += `Tasks for this session:\n${remaining
+                .slice(0, 3)
+                .map((t) => `  → [${t.id}] ${t.title}`)
+                .join("\n")}\n`;
+            if (crossDeps.length)
+                p += `\n⚡ Cross-repo — verify first:\n${crossDeps.map((t) => `  • ${t.crossNote}`).join("\n")}\n`;
+            p += `\nConstraints:\n  • Follow AGENTS.md exactly\n  • Do NOT modify types schema\n  • Do NOT install packages without asking\n  • Types only from src/types/\n`;
+            p += `\nSession end — update TIMELINE-1.md:\n  Set completed task STATUS fields to: done\n  Confirm: "TIMELINE-1.md updated — marked [ids] as done."\n`;
+            p += `\nContext: @AGENTS.md @MVP_PRD.md`;
+
+            document.getElementById("primer-text").value = p;
+            document.getElementById("primer-panel").classList.add("open");
+        }
+
+        function copyPrimer() {
+            navigator.clipboard
+                .writeText(document.getElementById("primer-text").value)
+                .then(() => toast("Primer copied ✓"));
+        }
+        function closePrimer() {
+            document.getElementById("primer-panel").classList.remove("open");
+        }
+
+        // ── TOAST ─────────────────────────────────
+        let _tt;
+        function toast(msg) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.classList.add("show");
+            clearTimeout(_tt);
+            _tt = setTimeout(() => el.classList.remove("show"), 2800);
+        }
+    </script>
+</body>
+
+</html>
